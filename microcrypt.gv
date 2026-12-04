@@ -35,6 +35,7 @@ digraph microcrypt {
     "Non-adaptive PRU" [tooltip="Non-adaptive Long Input Pseudorandom Unitaries"];
     "PRU" [tooltip="Pseudorandom Unitaries"];
     "Strong PRU" [tooltip="Pseudorandom Unitaries with inverse access"];
+    "⊗PRUF" [tooltip="Quantum-accessible product pseudorandom unitary functions: for each input x (omega(log n) bits, queried in superposition), a tensor product of single-qubit unitaries indistinguishable from a product of single-qubit Haar random unitaries, with inverse access ([HMX26](https://doi.org/10.1007/978-3-032-43630-6_2) Def. 4)."];
     "⊥-PRG" [tooltip="⊥-PRG (a quantum PRG with a recognizable abort)"];
     "⊥-PRF" [tooltip="⊥-PRF (a quantum PRF with a recognizable abort)"];
     OWPuzzle [tooltip="(Inefficiently Verifiable) One-Way Puzzle"];
@@ -252,6 +253,11 @@ digraph microcrypt {
  
    
   
+    edge [label="HMX26" tooltip="Hhan, Morimae and Xagawa.\n Quantum Cryptography Without Entanglement.\n TCC'26. " URL="https://doi.org/10.1007/978-3-032-43630-6_2"]
+    QOWF -> "⊗PRUF" [tooltip="Hhan, Morimae and Xagawa.\n Quantum Cryptography Without Entanglement.\n TCC'26. Cor. 1 (via Thm 8, which needs QPRGs without seed errors)."]; // HMX26 Cor 1
+    "⊗PRUF" -> "QA Long Input PRFS" [tooltip="Hhan, Morimae and Xagawa.\n Quantum Cryptography Without Entanglement.\n TCC'26. Thm 16 (input and output length l/2, adaptive, pure outputs)."]; // HMX26 Thm 16
+    "⊗PRUF" -> "EV-OWPuzzle" [tooltip="Hhan, Morimae and Xagawa.\n Quantum Cryptography Without Entanglement.\n TCC'26. Lemma 4, Thm 10, Thm 13 and Thm 14: a stretching product PRU (Remark 4) gives one-time SKE with product ciphertexts, then product OWSGs, then EV-OWPuzzles."]; // HMX26 Thms 10, 13, 14
+
     //################################################# Separations.######################################
     // A separation "X cannot be black-box built from Y" is written X -> Y, and drawn with dir=back, so the arrow points from Y to X (the page shows "Y ⇏ X").
     // This is a hack: written this way, edges go from top to bottom like the implications, and the strongly connected components are computed correctly.
@@ -305,6 +311,10 @@ digraph microcrypt {
 
     edge [label="KQT25" tooltip="Kretschmer, Qian and Tal.\n Quantum-Computable One-Way Functions without One-Way Functions.\n STOC'25" URL="https://arxiv.org/pdf/2411.02554"]
     "COWF"->"QTOWF";
+
+    edge [label="HMX26" tooltip="Hhan, Morimae and Xagawa.\n Quantum Cryptography Without Entanglement.\n TCC'26. " URL="https://doi.org/10.1007/978-3-032-43630-6_2"]
+    "negl-QPRG"->"⊗PRUF" [tooltip="Hhan, Morimae and Xagawa.\n Quantum Cryptography Without Entanglement.\n TCC'26. Thm 15: a unitary oracle relative to which product PRUFs exist but no QPRG with negligible (seed) errors exists. The proof is in the full version."]; // HMX26 Thm 15
+    "⊗PRUF"->"Strong PRU" [tooltip="Hhan, Morimae and Xagawa.\n Quantum Cryptography Without Entanglement.\n TCC'26. Sec. 1.1 (informal), using Kretschmer's oracle (Kre21 Thm 30 and Thm 33): PRUs with inverse queries exist and PromiseBQP=PromiseQMA, so product unitaries are broken by single-qubit tomography plus a QMA search for the key."]; // HMX26 Sec 1.1 via Kre21
 
    
 }
