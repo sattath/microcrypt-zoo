@@ -45,6 +45,7 @@ Note that the nodes which are in the same strongly connected component are color
 - [Barak Nehoran](https://github.com/bnehoran)
 - [Samuel Bouaziz](https://github.com/samuelbouaziz)
 - [Matthew Gray](https://github.com/graytmatter)
+- [OmmyZhang](https://github.com/OmmyZhang)
 
 ## Deployment
 The site is served by GitHub Pages from the `main` branch, so every push to `main` updates [sattath.github.io/microcrypt-zoo/](https://sattath.github.io/microcrypt-zoo/) within a few minutes.
