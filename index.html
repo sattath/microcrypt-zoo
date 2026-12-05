@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preload" href="microcrypt.svg" as="fetch" crossorigin="anonymous">
     <title>Microcrypt</title>
+    <link rel="stylesheet" href="garden/zoo.css">
     <link rel="icon" href="data:,">
     <style>
         img { max-width: 100%; height: auto; }
@@ -34,7 +36,14 @@
 </head>
 <body>
     <h1>Microcrypt Zoo</h1>
-    <img id="hero" src="DALLE-microcrypt.webp" alt="DALLE Microcrypt">
+    <div id="hero"><div id="scene" role="group" aria-label="Interactive zoo illustration">
+        <img id="painting" width="1530" height="1020" alt="An engraved garden with a pair of moths, a ray in a garden pond, a pearl mint, and a puzzle-solving octopus.">
+        <canvas id="motion" aria-hidden="true"></canvas>
+        <div id="pieces" aria-hidden="true"></div>
+        <canvas id="chameleon" aria-hidden="true"></canvas>
+        <div id="inhabitants"></div>
+        <span id="plaque" role="status"></span>
+    </div></div>
 
     <h2>A Graph Visualization of the Relationships between Quantum Cryptographic Primitives in MicroCrypt</h2>
     <p>The graph on this website describes known connections between quantum cryptographic primitives.
@@ -48,8 +57,8 @@
     Scroll or drag to pan, pinch or Ctrl+scroll to zoom.</p>
 
     <p>The zookeeper is <a href="https://orsattath.wordpress.com/about/">Or Sattath</a>. Contributions are welcome! See <a href="https://github.com/sattath/microcrypt-zoo">https://github.com/sattath/microcrypt-zoo</a> for details.</p>
-    <div id="graph"><img src="microcrypt.png" alt="Microcrypt Zoo graph"></div>
-    <script src="https://cdn.jsdelivr.net/npm/panzoom@9.4.3/dist/panzoom.min.js"></script>
+    <div id="graph"><noscript><img src="microcrypt.png" alt="Microcrypt Zoo graph"></noscript></div>
+    <script src="vendor/panzoom-9.4.3.min.js"></script>
     <div id="info"></div>
     <script>
         const XLINK = 'http://www.w3.org/1999/xlink';
@@ -67,20 +76,54 @@
         }
         // A click that ends a drag (e.g. panning the graph) doesn't select
         let downX = 0, downY = 0;
-        document.addEventListener('pointerdown', ev => { downX = ev.clientX; downY = ev.clientY; }, true);
+        const graphItems = new WeakMap();
+        let touch;
+        document.addEventListener('pointerdown', ev => {
+            downX = ev.clientX; downY = ev.clientY;
+            if (!ev.isPrimary && touch) { touch.cancelled = true; return; }
+            touch = null;
+            if (ev.pointerType !== 'touch' || !svg) return;
+            // A mobile browser can retarget the generated click to a nearby link.
+            const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+            if (svg.contains(hit)) {
+                touch = {id: ev.pointerId, x: ev.clientX, y: ev.clientY,
+                    item: graphItems.get(hit.closest('.node,.edge')), cancelled: false};
+            }
+        }, true);
+        function trackTouch(ev) {
+            if (touch?.id === ev.pointerId && Math.hypot(ev.clientX-touch.x, ev.clientY-touch.y)>5)
+                touch.cancelled = true;
+        }
+        document.addEventListener('pointermove', trackTouch, true);
+        document.addEventListener('pointerup', trackTouch, true);
+        document.addEventListener('pointercancel', ev => {
+            if (touch?.id === ev.pointerId) touch.cancelled = true;
+        }, true);
+        document.addEventListener('click', ev => {
+            const tap = touch;
+            touch = null;
+            if (!tap || !ev.detail || !svg.contains(ev.target)) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (!tap.cancelled) selectItem(tap.item || null);
+        }, true);
+        function selectItem(item) {
+            if (item && item === selected && item.url) window.open(item.url, '_blank');
+            selected = item;
+            show(item);
+        }
         const dragged = ev => Math.hypot(ev.clientX - downX, ev.clientY - downY) > 5;
         function onClick(g, item) {
+            graphItems.set(g, item);
             g.addEventListener('click', ev => {
                 ev.preventDefault();  // the first click only selects
                 ev.stopPropagation();
                 if (dragged(ev)) return;
-                if (item === selected && item.url) window.open(item.url, '_blank');  // clicking the selected edge opens its paper
-                selected = item;
-                show(item);
+                selectItem(item);
             });
         }
 
-        fetch('microcrypt.svg').then(r => {
+        const graphReady = fetch('microcrypt.svg').then(r => {
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
             return r.text();
         }).then(text => {
@@ -128,7 +171,25 @@
             document.addEventListener('click', ev => {
                 if (selected && !dragged(ev) && !info.contains(ev.target)) { selected = null; show(null); }
             });
-        }).catch(err => console.error('Error loading microcrypt.svg:', err));
+        }).catch(err => {
+            console.error('Error loading microcrypt.svg:', err);
+            const fallback = new Image();
+            fallback.alt = 'Microcrypt Zoo graph';
+            fallback.src = 'microcrypt.png';
+            document.getElementById('graph').replaceChildren(fallback);
+            return fallback.decode().catch(()=>{});
+        });
+
+        // The graph is fetched asynchronously, so window.load alone is too early.
+        const pageLoaded = new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));
+        Promise.all([pageLoaded,graphReady]).then(()=>{
+            for (const src of ['garden/garden-creatures.js','garden/diagonal-star-model.js','garden/garden-star-motion.js','garden/garden-diagonal-star.js','garden/garden-preview-player.js','garden/zoo.js']) {
+                const script=document.createElement('script');
+                script.async=false;
+                script.src=src;
+                document.body.append(script);
+            }
+        });
 
         function highlight(item) {
             svg.querySelectorAll('.hl').forEach(el => el.classList.remove('hl'));

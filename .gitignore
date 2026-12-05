@@ -5,3 +5,8 @@ no_separations.gv
 scc.gv
 separations_only.gv
 .DS_Store
+
+# Local design history and private conversation exports
+/local-design-archive/
+/microcrypt-zoo-export/
+/generate-zoo-illustrations-chat.md

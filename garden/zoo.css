@@ -1,0 +1,79 @@
+:root{--paper:#f5f0e8;--ink:#25241e;--muted:#605e50;--line:#bdb6a5;--accent:#62412b;--mat:#261e21;color-scheme:light}
+:root[data-plate="nouveau"]{--paper:#f3f3df;--ink:#102f32;--accent:#09605c;--line:#a4b5a0;--mat:#0b4142}
+:root[data-plate="engraving"]{--paper:#f5edda;--ink:#382d1f;--accent:#86532b;--line:#b7a582;--mat:#675037}
+body{background:var(--paper);color:var(--ink);font-family:Georgia,serif}
+a{color:var(--accent)}
+#hero{container-type:inline-size}
+#scene{position:relative;isolation:isolate}
+#painting{width:100%;height:auto;display:block}
+#motion,#inhabitants{position:absolute;inset:0;width:100%;height:100%}
+#motion,#pieces,#chameleon,#plaque{pointer-events:none}
+#pieces,#chameleon,.piece,.inhabitant,#plaque{position:absolute}
+.piece{inset:0;width:100%;height:100%;transition:transform .9s cubic-bezier(.3,.05,.15,1)}
+.piece:nth-child(1){clip-path:polygon(0 0,100% 0,52% 55%,0 66%);transform:translate(-13%,-10%)}
+.piece:nth-child(2){clip-path:polygon(100% 0,100% 100%,52% 100%,52% 54%);transform:translate(16%,7%)}
+.piece:nth-child(3){clip-path:polygon(0 65%,53% 53%,53% 100%,0 100%);transform:translate(-8%,17%)}
+#scene[data-active="octopus"] .piece{transform:none}
+#chameleon{visibility:hidden;opacity:.68}
+#chameleon.taking-step{visibility:visible;animation:camouflage-step 2.4s ease-in-out}
+@keyframes camouflage-step{
+    0%,100%{opacity:0;transform:translate(0,0)}
+    30%{opacity:.68;transform:translate(2%,.8%) rotate(.5deg)}
+    64%{opacity:.68;transform:translate(4.5%,-1.8%) rotate(-1deg)}
+    81%{transform:translate(3.8%,-1.3%)}
+}
+@media(prefers-reduced-motion:reduce){#chameleon.taking-step{animation:none}}
+.inhabitant{appearance:none;background:transparent;border:0;padding:0;cursor:pointer;border-radius:45%;touch-action:manipulation}
+.inhabitant[data-kind="chameleon"]{cursor:default}
+:focus-visible{outline:3px solid #926018;outline-offset:3px}
+.inhabitant:focus-visible{outline:2px dashed #fff4cf;outline-offset:-2px}
+#plaque{z-index:2;transform:translate(-50%,-10%);border:1px solid #cbad77;border-radius:2px;background:#201d19ed;color:#fff1ce;font:bold clamp(10px,1.15vw,18px)/1.2 Georgia,serif;letter-spacing:.05em;padding:.18em .65em;opacity:0;transition:opacity .22s,transform .22s}
+#scene[data-active] #plaque{opacity:1;transform:translate(-50%,0)}
+#scene[data-active="chameleon"] #plaque{transition-delay:.65s}
+#graph{background:white;color:#171717}
+#info{color:#201e16}
+@media(prefers-reduced-motion:reduce){.piece,#chameleon,#plaque{transition:none!important}}
+.garden-creature{position:absolute;pointer-events:none}
+:root[data-plate="engraving"] #scene #chameleon{visibility:visible;opacity:1;animation:none}
+.inhabitant[data-kind="moths"]{border-radius:4%}
+.lens-hit{display:none;position:absolute;border-radius:50%}
+#scene[data-active="moths"] .lens-hit{display:block}
+.lens-hit::after{content:"";position:absolute;left:50%;top:50%;width:85%;height:20%;transform-origin:0 50%;transform:translateY(-50%) scaleX(var(--handle-direction)) rotate(46deg);border-radius:1em}
+
+/* Keep the moving animal, the gap beneath it and its revealed label in one target. */
+#scene[data-active="chameleon"] .inhabitant[data-kind="chameleon"]::before{
+    content:"";position:absolute;inset:-5% -8% 0;border-radius:12%;
+}
+:root:not([data-plate="engraving"]) #scene[data-active="chameleon"] .inhabitant[data-kind="chameleon"]::after{
+    content:"";position:absolute;left:50%;top:80%;transform:translateX(-50%);
+    width:max(64%,4.5rem);height:calc(20% + 1.9rem);
+}
+
+#painting:not([src]){visibility:hidden}
+:root[data-plate="engraving"] #plaque{
+    left:50%;bottom:1.8%;top:auto;white-space:nowrap;
+    font:small-caps clamp(.72rem,4cqw,1.65rem)/1.15 Georgia,serif;
+}
+:is(body[data-mode=metal] #impression, :root[data-plate="engraving"] #plaque){
+    color:#392213;border:1px solid #55331b;border-radius:.25em;
+    background:linear-gradient(112deg,#ae7758,#e6bd95 30%,#d9a07d 66%,#c28b68);
+    padding:.36em 1.65em;font-weight:bold;letter-spacing:.035em;
+    text-shadow:0 1px #f5d9b3;box-shadow:inset 0 0 0 2px #dfb390,inset 0 0 0 3px #956340,0 2px 4px #30201399;
+}
+:is(body[data-mode=metal] #impression, :root[data-plate="engraving"] #plaque)::before,:is(body[data-mode=metal] #impression, :root[data-plate="engraving"] #plaque)::after{
+    content:"";position:absolute;top:50%;width:.25em;height:.25em;border-radius:50%;
+    background:#654329;box-shadow:inset 0 1px #eed1af,0 1px #f4d3ad;transform:translateY(-50%);
+}
+:is(body[data-mode=metal] #impression, :root[data-plate="engraving"] #plaque)::before{left:.62em}
+:is(body[data-mode=metal] #impression, :root[data-plate="engraving"] #plaque)::after{right:.62em}
+.garden-creature[data-creature=ray]{opacity:.84;filter:saturate(.84)}
+
+/* Both EFI specimens share the same wing markings in the garden. */
+:root[data-plate="engraving"] #scene::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:url("../art/garden/efi-copper-ivory.webp"),url("../art/garden/efi-copper-ivory.webp");
+    background-repeat:no-repeat;
+    background-size:calc(100% * 300 / 1530) calc(100% * 118 / 1020);
+    background-position:calc(100% * 31 / 1230) calc(100% * 52 / 902),
+                        calc(100% * 340 / 1230) calc(100% * 52 / 902);
+}

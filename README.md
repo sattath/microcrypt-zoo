@@ -56,3 +56,20 @@ Opening index.html directly from disk does not work (browsers block loading micr
 python3 -m http.server
 ```
 and open [http://localhost:8000](http://localhost:8000).
+
+## Editing the Etched Garden
+
+The main page is `index.html`. Serve the repository locally as described above. The garden works without a build step.
+
+| To change | Edit |
+| --- | --- |
+| The garden illustration, moth textures, ray poses, or clam frames | `art/garden/`. The background is `engraving.webp`. The clam uses a 7-by-7 sprite sheet read left to right. |
+| Hotspots, lens positions, and primitive names | `garden/zoo.js`. Positions use an 850-unit-wide version of the illustration. |
+| The copper nameplate, layout, and sizing | `garden/zoo.css` |
+| Ray, clam, or chameleon movement | `garden/garden-creatures.js` |
+| The octopus puzzle geometry, grips, and timing | `garden/diagonal-star-model.js` and `garden/garden-star-motion.js` |
+| Octopus rendering and playback | `garden/garden-diagonal-star.js` and `garden/garden-preview-player.js`. The stage, arm layers, opening pose, and fallback film are in `art/garden/octopus/`. |
+
+The graph and its controls initialize first. Garden scripts and the illustration load after the page and graph are ready. The moth close-ups, lit ray, clam animation sheet, and octopus renderer textures load when their animal is first activated. The fallback movie loads only if the live renderer fails.
+
+After changing motion, run `node --test garden/*.test.cjs`. Check the opening, solve, and reset on a local page, including touch input. When the octopus drawing or timing changes, regenerate the opening and finished stills and fallback film from the same renderer using `tools/render-octopus.cjs` (usage in the file). Commit the edited sources and their corresponding assets together so each published version can be restored from Git history.
