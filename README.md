@@ -59,6 +59,8 @@ and open [http://localhost:8000](http://localhost:8000).
 
 ## Editing the Etched Garden
 
+The [art source notes](art/garden/_source/README.md) preserve the original illustration briefs, recorded generator prompts, and reference images.
+
 The main page is `index.html`. Serve the repository locally as described above. The garden works without a build step.
 
 | To change | Edit |
