@@ -10,3 +10,6 @@ separations_only.gv
 /local-design-archive/
 /microcrypt-zoo-export/
 /generate-zoo-illustrations-chat.md
+
+# Local Claude Code settings
+/.claude/
