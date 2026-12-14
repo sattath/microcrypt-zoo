@@ -3,7 +3,7 @@
 
 
 digraph microcrypt {
-    graph [nodesep=0.4 ranksep=0.8]
+    graph [nodesep=0.4 ranksep=0.8 mclimit=16] // mclimit: longer crossing minimization (suggested by OmmyZhang, PR #8)
     edge [penwidth=2.5 arrowsize=0.8]
 
     ################## PRIMITIVES ##################
